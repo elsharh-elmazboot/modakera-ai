@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مذاكرة AI — من PDF لأسئلة وسبورة وتلخيص</title>
+<meta name="description" content="ارفع محاضرتك PDF، وطلّع منها أسئلة صح/غلط واختيار من متعدد، شرح على سبورة، وتلخيص.">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مذاكرة AI">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261231f">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" width="34" height="34">
+    <div>
+      <h1>مذاكرة AI</h1>
+      <p id="brandSub">من محاضرتك لأسئلة وسبورة وتلخيص</p>
+    </div>
+  </div>
+  <button id="btnInstall" class="ghost hidden" type="button">ثبّت التطبيق</button>
+</header>
+
+<main>
+
+  <!-- ============ شاشة الرفع ============ -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <h2>ارفع الـ PDF وابدأ</h2>
+      <p>بنقرا نص المحاضرة، وبنعملك اللي انت عايزه منها في أي وقت.</p>
+    </div>
+
+    <label id="dropZone" class="drop" for="fileInput">
+      <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+      <span class="drop-ico">📄</span>
+      <strong>اختار ملف PDF</strong>
+      <small>أو اسحب الملف هنا · نص عربي فيه كلام قابل للتحديد</small>
+    </label>
+
+    <div id="fileCard" class="card hidden">
+      <div class="file-row">
+        <span class="file-ico">📕</span>
+        <div class="file-meta">
+          <strong id="fileName">—</strong>
+          <small id="fileInfo">—</small>
+        </div>
+        <button id="btnClear" class="ghost small" type="button">غيّر</button>
+      </div>
+      <div id="fileWarn" class="warn hidden"></div>
+    </div>
+
+    <div id="chapterCard" class="card hidden">
+      <label class="field">
+        <span>الفصل / الجزء اللي هتشتغل عليه</span>
+        <select id="chapterSelect"></select>
+      </label>
+      <p class="hint" id="chapterHint"></p>
+    </div>
+
+    <div id="actions" class="actions hidden">
+      <button class="action" data-go="questions" type="button">
+        <span class="a-ico">✍️</span>
+        <span><strong>أسئلة</strong><small>صح/غلط واختيار من متعدد</small></span>
+      </button>
+      <button class="action" data-go="board" type="button">
+        <span class="a-ico">🧑‍🏫</span>
+        <span><strong>شرح على سبورة</strong><small>بيتكتب قدامك نقطة نقطة</small></span>
+      </button>
+      <button class="action" data-go="summary" type="button">
+        <span class="a-ico">📝</span>
+        <span><strong>تلخيص</strong><small>قوللي تلخص إيه وبكام</small></span>
+      </button>
+    </div>
+
+    <p class="foot-note">مجاني بالكامل · مفيش تسجيل ولا دفع · الملف بيتم قراءته على جهازك</p>
+  </section>
+
+  <!-- ============ شاشة الأسئلة ============ -->
+  <section id="screen-questions" class="screen">
+    <div class="sheet-head">
+      <button class="back" data-back type="button">→</button>
+      <h2>أسئلة من المحاضرة</h2>
+    </div>
+
+    <div class="card">
+      <label class="field">
+        <span>الفصل</span>
+        <select id="qChapter"></select>
+      </label>
+      <label class="field">
+        <span>عدد الأسئلة: <b id="qCountVal">15</b></span>
+        <input id="qCount" type="range" min="5" max="40" step="5" value="15">
+      </label>
+      <label class="field">
+        <span>نوع الأسئلة</span>
+        <select id="qType">
+          <option value="mix">مختلط (صح/غلط + اختيار من متعدد)</option>
+          <option value="tf">صح / غلط بس</option>
+          <option value="mcq">اختيار من متعدد بس</option>
+        </select>
+      </label>
+      <button id="btnQuestions" class="primary" type="button">اعمل الأسئلة</button>
+    </div>
+
+    <div id="qStatus" class="status hidden"></div>
+    <div id="qOut" class="paper hidden"></div>
+    <div id="qTools" class="toolrow hidden">
+      <button id="btnQPrint" class="ghost small" type="button">طباعة / PDF</button>
+      <button id="btnQCopy" class="ghost small" type="button">نسخ النص</button>
+    </div>
+  </section>
+
+  <!-- ============ شاشة السبورة ============ -->
+  <section id="screen-board" class="screen">
+    <div class="sheet-head">
+      <button class="back" data-back type="button">→</button>
+      <h2>شرح على السبورة</h2>
+    </div>
+
+    <div class="card">
+      <label class="field">
+        <span>الفصل</span>
+        <select id="bChapter"></select>
+      </label>
+      <label class="field">
+        <span>عدد النقاط: <b id="bPointsVal">5</b></span>
+        <input id="bPoints" type="range" min="3" max="9" step="1" value="5">
+      </label>
+      <button id="btnBoard" class="primary" type="button">اكتب على السبورة</button>
+    </div>
+
+    <div id="bStatus" class="status hidden"></div>
+    <div id="boardWrap" class="board-wrap hidden">
+      <canvas id="board" width="900" height="600"></canvas>
+    </div>
+    <div id="boardTools" class="toolrow hidden">
+      <button id="bPlay" class="ghost small" type="button">⏸ وقف</button>
+      <button id="bReplay" class="ghost small" type="button">⟳ من الأول</button>
+      <button id="bSave" class="ghost small" type="button">حفظ صورة</button>
+    </div>
+  </section>
+
+  <!-- ============ شاشة التلخيص ============ -->
+  <section id="screen-summary" class="screen">
+    <div class="sheet-head">
+      <button class="back" data-back type="button">→</button>
+      <h2>تلخيص</h2>
+    </div>
+
+    <div class="card">
+      <label class="field">
+        <span>الفصل</span>
+        <select id="sChapter"></select>
+      </label>
+      <label class="field">
+        <span>عايز تلخيص إيه؟</span>
+        <input id="sRequest" type="text" placeholder="مثال: لخص الفصل الأول" value="لخص الفصل">
+      </label>
+      <div class="chips">
+        <button class="chip" data-fill="لخص الفصل كله" type="button">الفصل كله</button>
+        <button class="chip" data-fill="لخص في صفحتين" type="button">في صفحتين</button>
+        <button class="chip" data-fill="لخص أهم النقاط اللي بتيجي في الامتحان" type="button">أهم النقاط</button>
+        <button class="chip" data-fill="لخص في نقاط قصيرة سريعة للمراجعة" type="button">مراجعة سريعة</button>
+      </div>
+      <button id="btnSummary" class="primary" type="button">لخّص</button>
+    </div>
+
+    <div id="sStatus" class="status hidden"></div>
+    <div id="sOut" class="paper hidden"></div>
+    <div id="sTools" class="toolrow hidden">
+      <button id="btnSCopy" class="ghost small" type="button">نسخ النص</button>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="app.js?v=20261231f"></script>
+</body>
+</html>
